@@ -179,3 +179,51 @@ $('btn-c4').onclick = async () => {
     .ilike('libros.titulo', `%${palabra}%`)
   mostrarAutores(`SELECT DISTINCT a.*\nFROM autores a\nINNER JOIN libros l ON a.id_autor = l.fk_autor\nWHERE l.titulo ILIKE '%${palabra}%';`, data, error)
 }
+
+
+// 8. Consultas predefinidas de libros
+function mostrarLibros(sql, data, error, conAutor) {
+  $('sql-ejecutado').textContent = sql
+  if (error) return mostrarMensaje('Error en la consulta: ' + error.message)
+  mostrarMensaje('')
+  if (!data.length) {
+    $('resultados-autores').innerHTML = '<p>Sin resultados.</p>'
+    return
+  }
+  $('resultados-autores').innerHTML = `
+    <p>${data.length} libro(s) encontrado(s)</p>
+    <table>
+      <tr>
+        <th>ID</th><th>Título</th>${conAutor ? '<th>Autor</th>' : ''}<th>Género</th><th>Año</th>
+        ${conAutor ? '' : '<th>Descripción</th>'}<th>Link</th>
+      </tr>
+      ${data.map(l => `
+        <tr>
+          <td>${l.id}</td>
+          <td>${escapar(l.titulo)}</td>
+          ${conAutor ? `<td>${escapar(l.autores?.nombre)}</td>` : ''}
+          <td>${escapar(l.genero)}</td>
+          <td>${escapar(l.anio_publicacion)}</td>
+          ${conAutor ? '' : `<td>${escapar(l.descripcion)}</td>`}
+          <td><a href="${escapar(l.link)}" target="_blank">Abrir</a></td>
+        </tr>`).join('')}
+    </table>`
+}
+
+// Consulta 5: libros por género
+$('btn-c5').onclick = async () => {
+  const genero = $('c5-genero').value.trim()
+  const { data, error } = await supabase.from('libros')
+    .select('id, titulo, genero, anio_publicacion, descripcion, link')
+    .ilike('genero', `%${genero}%`)
+  mostrarLibros(`SELECT l.id, l.titulo, l.genero, l.anio_publicacion, l.descripcion, l.link\nFROM libros l\nWHERE l.genero ILIKE '%${genero}%';`, data, error, false)
+}
+
+// Consulta 6: libros de un autor
+$('btn-c6').onclick = async () => {
+  const autor = $('c6-autor').value.trim()
+  const { data, error } = await supabase.from('libros')
+    .select('id, titulo, genero, anio_publicacion, link, autores!inner(nombre)')
+    .ilike('autores.nombre', `%${autor}%`)
+  mostrarLibros(`SELECT l.id, l.titulo, a.nombre AS autor, l.genero, l.anio_publicacion, l.link\nFROM libros l\nINNER JOIN autores a ON l.fk_autor = a.id_autor\nWHERE a.nombre ILIKE '%${autor}%';`, data, error, true)
+}
