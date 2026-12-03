@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Biblioteca</title>
   <style>
+        .consulta { margin-bottom: 12px; }
+    pre { background: #272822; color: #f8f8f2; padding: 10px; border-radius: 6px; white-space: pre-wrap; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; }
+
     body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #f6f4ef; color: #222; }
     header { display: flex; justify-content: space-between; align-items: center; }
     section { background: #fff; border-radius: 8px; padding: 16px; margin: 16px 0; }
@@ -42,6 +47,38 @@
     <h2>Mis libros</h2>
     <div id="mis-libros"></div>
   </section>
+
+    <section>
+    <h2>Consultas Predefinidas</h2>
+
+    <div class="consulta">
+      <b>1. Buscar autor por nombre</b><br>
+      <input id="c1-nombre" placeholder="Nombre del autor">
+      <button id="btn-c1">Consultar</button>
+    </div>
+
+    <div class="consulta">
+      <b>2. Autores nacidos en un año</b><br>
+      <input id="c2-anio" type="number" placeholder="Año">
+      <button id="btn-c2">Consultar</button>
+    </div>
+
+    <div class="consulta">
+      <b>3. Autores nacidos entre dos años</b><br>
+      <input id="c3-desde" type="number" placeholder="Desde">
+      <input id="c3-hasta" type="number" placeholder="Hasta">
+      <button id="btn-c3">Consultar</button>
+    </div>
+
+    <div class="consulta">
+      <b>4. Autores de libros cuyo título contiene...</b><br>
+      <input id="c4-palabra" placeholder="Palabra clave">
+      <button id="btn-c4">Consultar</button>
+    </div>
+
+    <pre id="sql-ejecutado">Elige una consulta...</pre>
+    <div id="resultados-autores"></div>
+  </section>  
 
   <script type="module" src="app.js"></script>
 </body>

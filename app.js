@@ -114,3 +114,68 @@ document.body.addEventListener('click', async (e) => {
     cargarMisLibros()
   }
 })
+
+
+// 7. Consultas predefinidas de autores
+function mostrarAutores(sql, data, error) {
+  $('sql-ejecutado').textContent = sql
+  if (error) return mostrarMensaje('Error en la consulta: ' + error.message)
+  mostrarMensaje('')
+  if (!data.length) {
+    $('resultados-autores').innerHTML = '<p>Sin resultados.</p>'
+    return
+  }
+  $('resultados-autores').innerHTML = `
+    <p>${data.length} autor(es) encontrado(s)</p>
+    <table>
+      <tr><th>ID</th><th>Nombre</th><th>Nacimiento</th><th>Nacionalidad</th></tr>
+      ${data.map(a => `
+        <tr>
+          <td>${a.id_autor}</td>
+          <td>${escapar(a.nombre)}</td>
+          <td>${escapar(a.nacimiento)}</td>
+          <td>${escapar(a.nacionalidad)}</td>
+        </tr>`).join('')}
+    </table>`
+}
+
+// Consulta 1: por nombre
+$('btn-c1').onclick = async () => {
+  const nombre = $('c1-nombre').value.trim()
+  const { data, error } = await supabase.from('autores')
+    .select('*')
+    .ilike('nombre', `%${nombre}%`)
+  mostrarAutores(`SELECT *\nFROM autores\nWHERE nombre ILIKE '%${nombre}%';`, data, error)
+}
+
+// Consulta 2: nacidos en un año
+$('btn-c2').onclick = async () => {
+  const anio = Number($('c2-anio').value)
+  if (!anio) return mostrarMensaje('Escribe un año.')
+  const { data, error } = await supabase.from('autores')
+    .select('*')
+    .eq('nacimiento', anio)
+  mostrarAutores(`SELECT *\nFROM autores\nWHERE nacimiento = ${anio};`, data, error)
+}
+
+// Consulta 3: nacidos entre dos años
+$('btn-c3').onclick = async () => {
+  const desde = Number($('c3-desde').value)
+  const hasta = Number($('c3-hasta').value)
+  if (!desde || !hasta) return mostrarMensaje('Escribe los dos años.')
+  const { data, error } = await supabase.from('autores')
+    .select('*')
+    .gte('nacimiento', desde)
+    .lte('nacimiento', hasta)
+    .order('nacimiento', { ascending: true })
+  mostrarAutores(`SELECT *\nFROM autores\nWHERE nacimiento BETWEEN ${desde} AND ${hasta}\nORDER BY nacimiento ASC;`, data, error)
+}
+
+// Consulta 4: autores de libros cuyo título contiene una palabra
+$('btn-c4').onclick = async () => {
+  const palabra = $('c4-palabra').value.trim()
+  const { data, error } = await supabase.from('autores')
+    .select('*, libros!inner(titulo)')
+    .ilike('libros.titulo', `%${palabra}%`)
+  mostrarAutores(`SELECT DISTINCT a.*\nFROM autores a\nINNER JOIN libros l ON a.id_autor = l.fk_autor\nWHERE l.titulo ILIKE '%${palabra}%';`, data, error)
+}
