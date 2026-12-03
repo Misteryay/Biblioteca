@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #f6f4ef; color: #222; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    section { background: #fff; border-radius: 8px; padding: 16px; margin: 16px 0; }
+    input, button { padding: 8px; font-size: 1rem; margin: 4px 0; }
+    button { cursor: pointer; }
+    .libro { border-bottom: 1px solid #ddd; padding: 10px 0; display: flex; justify-content: space-between; gap: 10px; }
+    .oculto { display: none; }
+    #mensaje { color: #b00; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Biblioteca</h1>
+    <div id="sesion"></div>
+  </header>
+  <p id="mensaje"></p>
+
+  <section id="seccion-auth">
+    <h2>Iniciar sesión o registrarse</h2>
+    <input id="nombre" placeholder="Nombre (solo para registrarse)">
+    <input id="correo" type="email" placeholder="Correo">
+    <input id="contrasena" type="password" placeholder="Contraseña (mínimo 6 caracteres)">
+    <button id="btn-login">Iniciar sesión</button>
+    <button id="btn-registro">Registrarse</button>
+  </section>
+
+  <section>
+    <h2>Buscar libros</h2>
+    <input id="busqueda" placeholder="Título del libro...">
+    <button id="btn-buscar">Buscar</button>
+    <div id="resultados"></div>
+  </section>
+
+  <section id="seccion-mis-libros" class="oculto">
+    <h2>Mis libros</h2>
+    <div id="mis-libros"></div>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
